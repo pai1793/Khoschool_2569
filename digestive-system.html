@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบย่อยอาหาร | วิทยาศาสตร์ ป.6</title>
+<style>
+  :root{
+    --bg:#FDF3E7;
+    --panel:#FFFFFF;
+    --ink:#2E2A32;
+    --muted:#7A7280;
+    --line:#EFE2D0;
+    --accent:#FF7A38;      /* tangerine */
+    --accent-ink:#B84B10;
+    --teal:#12A594;        /* correct */
+    --teal-soft:#E3F6F2;
+    --red:#E24A3B;         /* wrong */
+    --red-soft:#FBE7E4;
+    --shadow:0 6px 18px rgba(60,40,20,.10);
+    --r:16px;
+    /* organ palette */
+    --o-mouth:#F4855E;
+    --o-eso:#E79ABF;
+    --o-stom:#E0623F;
+    --o-liver:#B5651D;
+    --o-gall:#5E9E4E;
+    --o-panc:#EAC24A;
+    --o-small:#F58C8A;
+    --o-large:#8FB56E;
+    --o-anus:#A9846B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Sarabun","Noto Sans Thai",Tahoma,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:78px; /* space for bottom nav */
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 14px}
+
+  header.top{
+    text-align:center;padding:16px 14px 6px;
+  }
+  header.top .kicker{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;
+    color:var(--accent-ink);background:#FFE6D3;border-radius:999px;
+    padding:4px 12px;text-transform:uppercase;
+  }
+  header.top h1{
+    font-size:24px;margin:10px 0 2px;font-weight:800;letter-spacing:-.01em;
+  }
+  header.top p{margin:0;color:var(--muted);font-size:13px}
+
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:16px;margin:14px 0;
+  }
+  .section{display:none}
+  .section.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h2.head{font-size:18px;margin:2px 0 4px;font-weight:800}
+  .lede{color:var(--muted);font-size:13px;margin:0 0 12px}
+
+  /* ---------- diagram ---------- */
+  .diagram-box{
+    background:linear-gradient(180deg,#FFF9F2,#FFF2E4);
+    border:1px solid var(--line);border-radius:14px;padding:6px;
+  }
+  svg.body{width:100%;height:auto;display:block;touch-action:manipulation}
+  .organ{cursor:pointer}
+  .organ .shape{
+    transition:transform .15s ease, filter .15s ease;
+    transform-box:fill-box;transform-origin:center;
+  }
+  .organ:active .shape{transform:scale(.96)}
+  .organ.active .shape{filter:brightness(1.05)}
+  .halo{opacity:0;transition:opacity .2s ease}
+  .organ.active .halo{opacity:1}
+
+  /* organ name chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 12px;font-size:13px;font-weight:600;color:var(--ink);
+    cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;
+    transition:transform .12s ease,border-color .12s ease,background .12s ease;
+  }
+  .chip:active{transform:scale(.96)}
+  .chip .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .chip.active{border-color:var(--accent);background:#FFF1E7}
+
+  .info-card{
+    margin-top:12px;border-radius:14px;border:1px solid var(--line);
+    padding:14px;background:#fff;min-height:96px;
+  }
+  .info-card.empty{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    color:var(--muted);font-size:14px;background:#FFFDFB;
+  }
+  .info-card .title-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .info-card .swatch{width:16px;height:16px;border-radius:5px;flex:0 0 auto}
+  .info-card h3{margin:0;font-size:17px;font-weight:800}
+  .info-card .en{font-size:12px;color:var(--muted);font-weight:600}
+  .info-card p{margin:6px 0 0;font-size:14.5px}
+  .info-card .tag{
+    display:inline-block;margin-top:10px;font-size:12px;font-weight:700;
+    background:var(--teal-soft);color:#0B6B60;border-radius:999px;padding:3px 10px;
+  }
+
+  /* ---------- animation ---------- */
+  .anim-stage{
+    position:relative;background:linear-gradient(180deg,#FFF9F2,#FFF1E2);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  }
+  svg.tract{width:100%;height:auto;display:block}
+  .seg{transition:opacity .3s ease}
+  .seg.dim{opacity:.32}
+  .foodblob{transition:transform 1s cubic-bezier(.45,.05,.35,1)}
+  .squeeze{transform-box:fill-box;transform-origin:center}
+  .squeeze.pulse{animation:squeeze 1s ease}
+  @keyframes squeeze{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.86)}}
+
+  .caption{
+    margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:14px;min-height:84px;
+  }
+  .caption .step-no{
+    font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.06em;
+  }
+  .caption h3{margin:2px 0 4px;font-size:17px}
+  .caption p{margin:0;font-size:14.5px;color:#4A444E}
+
+  .controls{display:flex;gap:10px;margin-top:12px}
+  .btn{
+    flex:1;min-height:48px;border:none;border-radius:12px;font-size:15px;
+    font-weight:800;cursor:pointer;font-family:inherit;
+    transition:transform .12s ease,filter .12s ease;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .progress-dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+  .progress-dots i{
+    width:9px;height:9px;border-radius:50%;background:#E7D8C6;transition:background .2s
+  }
+  .progress-dots i.on{background:var(--accent)}
+
+  /* ---------- quiz ---------- */
+  .quiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .quiz-top .count{font-size:13px;font-weight:800;color:var(--accent-ink)}
+  .bar{height:8px;background:#F0E4D5;border-radius:999px;overflow:hidden;flex:1;margin-left:12px}
+  .bar > i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s ease}
+
+  .q-text{font-size:16.5px;font-weight:700;margin:6px 0 14px}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;
+    padding:13px 14px;font-size:15px;font-family:inherit;color:var(--ink);
+    cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;
+    transition:transform .1s ease,border-color .1s ease,background .1s ease;
+  }
+  .opt:active{transform:scale(.985)}
+  .opt .key{
+    width:26px;height:26px;border-radius:8px;background:#F4EADB;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;
+  }
+  .opt.correct{border-color:var(--teal);background:var(--teal-soft)}
+  .opt.correct .key{background:var(--teal);color:#fff}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+  .opt.wrong .key{background:var(--red);color:#fff}
+  .opt.locked{cursor:default}
+
+  .explain{
+    margin-top:12px;border-radius:12px;padding:12px 14px;font-size:14px;
+    display:none;
+  }
+  .explain.show{display:block}
+  .explain.ok{background:var(--teal-soft);color:#0B6B60}
+  .explain.no{background:var(--red-soft);color:#9E2A20}
+  .explain b{font-weight:800}
+
+  .next-wrap{margin-top:14px;display:none}
+  .next-wrap.show{display:block}
+
+  /* result */
+  .result{text-align:center;padding:6px 0}
+  .result .emoji{font-size:52px;line-height:1}
+  .result .score{font-size:40px;font-weight:800;margin:6px 0 0}
+  .result .score small{font-size:18px;color:var(--muted);font-weight:700}
+  .result p{color:#4A444E;margin:6px 0 16px}
+
+  /* ---------- bottom nav ---------- */
+  nav.tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(255,255,255,.96);backdrop-filter:saturate(1.1) blur(4px);
+    border-top:1px solid var(--line);
+    display:flex;max-width:480px;margin:0 auto;
+  }
+  nav.tabbar button{
+    flex:1;border:none;background:none;padding:9px 4px 10px;cursor:pointer;
+    font-family:inherit;color:var(--muted);font-size:11.5px;font-weight:700;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:color .15s ease;
+  }
+  nav.tabbar button .ic{
+    width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+    transition:transform .15s ease;
+  }
+  nav.tabbar button svg{width:24px;height:24px}
+  nav.tabbar button.active{color:var(--accent)}
+  nav.tabbar button.active .ic{transform:translateY(-2px)}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="kicker">วิทยาศาสตร์ ป.6</span>
+  <h1>ระบบย่อยอาหาร</h1>
+  <p>แตะอวัยวะ · ดูกลไก · ทำแบบฝึกหัด</p>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ SECTION 1: ORGANS ============ -->
+  <section class="section active" id="sec-organs">
+    <div class="panel">
+      <h2 class="head">รู้จักอวัยวะ</h2>
+      <p class="lede">แตะที่อวัยวะในภาพ หรือแตะที่ชื่อด้านล่าง เพื่อดูหน้าที่</p>
+
+      <div class="diagram-box">
+        <svg class="body" viewBox="0 0 300 470" xmlns="http://www.w3.org/2000/svg" aria-label="แผนผังระบบย่อยอาหาร">
+          <!-- body silhouette -->
+          <circle cx="150" cy="48" r="34" fill="#FBE3CE"/>
+          <path d="M104,82 Q100,92 100,142 L100,332 Q100,414 150,418 Q200,414 200,332 L200,142 Q200,92 196,82 Z" fill="#FBE3CE"/>
+
+          <!-- LARGE INTESTINE (draw first / behind) -->
+          <g class="organ" id="g-large" data-key="large">
+            <path class="halo" d="M180,322 L180,232 Q180,220 166,220 L134,220 Q120,220 120,232 L120,318 Q120,336 140,338 L152,350"
+                  fill="none" stroke="#FFD9A8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="shape" d="M180,322 L180,232 Q180,220 166,220 L134,220 Q120,220 120,232 L120,318 Q120,336 140,338 L152,350"
+                  fill="none" stroke="var(--o-large)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
+          <!-- SMALL INTESTINE -->
+          <g class="organ" id="g-small" data-key="small">
+            <path class="halo" d="M150,224 C124,228 124,250 150,254 C176,258 176,280 150,284 C124,288 124,310 150,314"
+                  fill="none" stroke="#FFC9C8" stroke-width="24" stroke-linecap="round"/>
+            <path class="shape" d="M150,224 C124,228 124,250 150,254 C176,258 176,280 150,284 C124,288 124,310 150,314"
+                  fill="none" stroke="var(--o-small)" stroke-width="15" stroke-linecap="round"/>
+          </g>
+
+          <!-- ESOPHAGUS -->
+          <g class="organ" id="g-eso" data-key="eso">
+            <rect class="halo" x="139" y="80" width="22" height="74" rx="11" fill="#F6CFE1"/>
+            <rect class="shape" x="143" y="82" width="14" height="70" rx="7" fill="var(--o-eso)"/>
+          </g>
+
+          <!-- LIVER -->
+          <g class="organ" id="g-liver" data-key="liver">
+            <path class="halo" d="M147,146 C164,134 198,137 199,161 C200,180 181,187 164,184 C149,181 141,158 147,146 Z" fill="#E8CBA0"/>
+            <path class="shape" d="M149,149 C164,138 196,140 197,161 C198,178 181,184 165,181 C151,179 144,159 149,149 Z" fill="var(--o-liver)"/>
+          </g>
+
+          <!-- STOMACH -->
+          <g class="organ" id="g-stom" data-key="stom">
+            <path class="halo" d="M150,146 C127,149 116,166 119,188 C121,210 147,216 164,204 C177,195 177,176 172,164 C168,154 161,147 150,146 Z" fill="#F5B7A5"/>
+            <path class="shape" d="M150,150 C130,152 121,167 123,187 C125,206 147,211 162,200 C173,192 173,176 168,166 C165,157 159,151 150,150 Z" fill="var(--o-stom)"/>
+          </g>
+
+          <!-- GALLBLADDER -->
+          <g class="organ" id="g-gall" data-key="gall">
+            <ellipse class="halo" cx="176" cy="189" rx="10" ry="12" fill="#BFE0B2"/>
+            <ellipse class="shape" cx="176" cy="189" rx="6.5" ry="9" fill="var(--o-gall)"/>
+          </g>
+
+          <!-- PANCREAS -->
+          <g class="organ" id="g-panc" data-key="panc">
+            <path class="halo" d="M132,206 C154,200 184,203 190,210 C184,219 154,219 132,213 C127,211 127,208 132,206 Z" fill="#F5E3A6"/>
+            <path class="shape" d="M134,207 C154,202 182,205 187,210 C182,216 154,216 134,212 C130,210 130,209 134,207 Z" fill="var(--o-panc)"/>
+          </g>
+
+          <!-- ANUS / RECTUM -->
+          <g class="organ" id="g-anus" data-key="anus">
+            <ellipse class="halo" cx="152" cy="356" rx="12" ry="10" fill="#DBC4B0"/>
+            <ellipse class="shape" cx="152" cy="356" rx="8" ry="6.5" fill="var(--o-anus)"/>
+          </g>
+
+          <!-- MOUTH (on the head) -->
+          <g class="organ" id="g-mouth" data-key="mouth">
+            <ellipse class="halo" cx="150" cy="56" rx="20" ry="12" fill="#F7C4AE"/>
+            <path class="shape" d="M136,52 Q150,66 164,52 Q157,60 150,60 Q143,60 136,52 Z" fill="var(--o-mouth)"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="chips" id="chips"></div>
+
+      <div class="info-card empty" id="infoCard">
+        แตะอวัยวะสักส่วนเพื่อเริ่มเรียนรู้หน้าที่ของมัน
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2: ANIMATION ============ -->
+  <section class="section" id="sec-anim">
+    <div class="panel">
+      <h2 class="head">กลไกการทำงาน</h2>
+      <p class="lede">กดปุ่ม “เริ่ม” เพื่อดูอาหารเดินทางผ่านระบบย่อยอาหารทีละขั้น</p>
+
+      <div class="anim-stage">
+        <svg class="tract" viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" aria-label="เส้นทางเดินอาหาร">
+          <!-- stations -->
+          <!-- mouth -->
+          <g class="seg" data-seg="0">
+            <ellipse class="squeeze" id="an-mouth" cx="150" cy="34" rx="30" ry="18" fill="var(--o-mouth)"/>
+          </g>
+          <!-- esophagus -->
+          <g class="seg" data-seg="1">
+            <rect class="squeeze" id="an-eso" x="140" y="52" width="20" height="60" rx="10" fill="var(--o-eso)"/>
+          </g>
+          <!-- stomach -->
+          <g class="seg" data-seg="2">
+            <path class="squeeze" id="an-stom" d="M150,116 C118,120 108,150 116,178 C123,202 158,206 175,190 C190,176 188,146 178,132 C170,122 162,117 150,116 Z" fill="var(--o-stom)"/>
+          </g>
+          <!-- small intestine -->
+          <g class="seg" data-seg="3">
+            <path class="squeeze" id="an-small" d="M150,214 C112,220 112,246 150,252 C188,258 188,284 150,290"
+                  fill="none" stroke="var(--o-small)" stroke-width="18" stroke-linecap="round"/>
+          </g>
+          <!-- large intestine -->
+          <g class="seg" data-seg="4">
+            <path class="squeeze" id="an-large" d="M196,320 L196,300 Q196,286 180,286 L120,286 Q104,286 104,300 L104,320"
+                  fill="none" stroke="var(--o-large)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- anus -->
+          <g class="seg" data-seg="5">
+            <ellipse id="an-anus" cx="150" cy="352" rx="14" ry="11" fill="var(--o-anus)"/>
+          </g>
+
+          <!-- moving food blob -->
+          <circle class="foodblob" id="foodblob" cx="150" cy="34" r="9" fill="#5B3A1E" opacity="0"/>
+        </svg>
+      </div>
+
+      <div class="caption" id="animCaption">
+        <div class="step-no">พร้อมเริ่ม</div>
+        <h3>อาหารเริ่มต้นที่ปาก</h3>
+        <p>กดปุ่ม “เริ่ม” เพื่อชมการเดินทางของอาหารตลอดระบบย่อยอาหาร</p>
+      </div>
+
+      <div class="progress-dots" id="animDots"></div>
+
+      <div class="controls">
+        <button class="btn primary" id="btnPlay">▶ เริ่ม</button>
+        <button class="btn ghost" id="btnRestart">↻ เริ่มใหม่</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3: QUIZ ============ -->
+  <section class="section" id="sec-quiz">
+    <div class="panel" id="quizPanel">
+      <div class="quiz-top">
+        <span class="count" id="qCount">ข้อ 1/10</span>
+        <div class="bar"><i id="qBar"></i></div>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="explain" id="qExplain"></div>
+      <div class="next-wrap" id="qNextWrap">
+        <button class="btn primary" id="btnNext">ข้อถัดไป →</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav class="tabbar">
+  <button class="active" data-tab="sec-organs">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></span>
+    อวัยวะ
+  </button>
+  <button data-tab="sec-anim">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
+    กลไก
+  </button>
+  <button data-tab="sec-quiz">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
+    แบบฝึกหัด
+  </button>
+</nav>
+
+<script>
+"use strict";
+
+/* ================= ORGAN DATA ================= */
+var ORGANS = [
+  {key:"mouth", name:"ปาก",           en:"Mouth",           color:"var(--o-mouth)",
+   fn:"เคี้ยวอาหารให้ละเอียด และคลุกกับน้ำลายที่มีเอนไซม์อะไมเลส ซึ่งเริ่มย่อยแป้งให้เป็นน้ำตาล",
+   tag:"เริ่มย่อยแป้ง"},
+  {key:"eso",   name:"หลอดอาหาร",     en:"Esophagus",       color:"var(--o-eso)",
+   fn:"ท่อลำเลียงอาหารจากปากลงสู่กระเพาะอาหาร ด้วยการบีบตัวของกล้ามเนื้อเป็นจังหวะ (เพอริสตัลซิส)",
+   tag:"ลำเลียงอาหาร"},
+  {key:"stom",  name:"กระเพาะอาหาร",  en:"Stomach",         color:"var(--o-stom)",
+   fn:"บีบและคลุกอาหารให้เข้ากัน มีกรดและเอนไซม์เพปซินคอยย่อยโปรตีน",
+   tag:"ย่อยโปรตีน"},
+  {key:"liver", name:"ตับ",           en:"Liver",           color:"var(--o-liver)",
+   fn:"สร้างน้ำดี ซึ่งช่วยให้ไขมันแตกตัวเป็นก้อนเล็ก ๆ ทำให้ย่อยไขมันได้ง่ายขึ้น",
+   tag:"สร้างน้ำดี"},
+  {key:"gall",  name:"ถุงน้ำดี",      en:"Gallbladder",     color:"var(--o-gall)",
+   fn:"เก็บสะสมน้ำดีจากตับ แล้วปล่อยเข้าสู่ลำไส้เล็กเมื่อมีอาหารไขมันเข้ามา",
+   tag:"เก็บน้ำดี"},
+  {key:"panc",  name:"ตับอ่อน",       en:"Pancreas",        color:"var(--o-panc)",
+   fn:"สร้างเอนไซม์หลายชนิดที่ช่วยย่อยทั้งแป้ง โปรตีน และไขมันในลำไส้เล็ก",
+   tag:"ย่อยครบ 3 อย่าง"},
+  {key:"small", name:"ลำไส้เล็ก",     en:"Small Intestine", color:"var(--o-small)",
+   fn:"ย่อยอาหารขั้นสุดท้ายจนเป็นโมเลกุลเล็ก แล้วดูดซึมสารอาหารเข้าสู่กระแสเลือด",
+   tag:"ดูดซึมสารอาหาร"},
+  {key:"large", name:"ลำไส้ใหญ่",     en:"Large Intestine", color:"var(--o-large)",
+   fn:"ดูดซึมน้ำและเกลือแร่กลับเข้าร่างกาย และเก็บกากอาหารที่เหลือไว้เป็นอุจจาระ",
+   tag:"ดูดซึมน้ำ"},
+  {key:"anus",  name:"ทวารหนัก",      en:"Anus",            color:"var(--o-anus)",
+   fn:"ทางออกของกากอาหาร ทำหน้าที่ขับถ่ายอุจจาระออกจากร่างกาย",
+   tag:"ขับถ่าย"}
+];
+
+var organMap = {};
+ORGANS.forEach(function(o){ organMap[o.key] = o; });
+
+var infoCard = document.getElementById("infoCard");
+var chipsBox = document.getElementById("chips");
+var currentActive = null;
+
+function selectOrgan(key){
+  var o = organMap[key];
+  if(!o) return;
+  // toggle highlight on svg group
+  var groups = document.querySelectorAll(".organ");
+  groups.forEach(function(g){ g.classList.toggle("active", g.getAttribute("data-key")===key); });
+  // toggle chips
+  var cs = chipsBox.querySelectorAll(".chip");
+  cs.forEach(function(c){ c.classList.toggle("active", c.getAttribute("data-key")===key); });
+  // fill card
+  infoCard.classList.remove("empty");
+  infoCard.innerHTML =
+    '<div class="title-row">' +
+      '<span class="swatch" style="background:'+o.color+'"></span>' +
+      '<div><h3>'+o.name+'</h3><span class="en">'+o.en+'</span></div>' +
+    '</div>' +
+    '<p>'+o.fn+'</p>' +
+    '<span class="tag">'+o.tag+'</span>';
+  currentActive = key;
+}
+
+// build chips
+ORGANS.forEach(function(o){
+  var b = document.createElement("button");
+  b.className = "chip";
+  b.setAttribute("data-key", o.key);
+  b.innerHTML = '<span class="dot" style="background:'+o.color+'"></span>'+o.name;
+  b.addEventListener("click", function(){ selectOrgan(o.key); });
+  chipsBox.appendChild(b);
+});
+
+// svg organ clicks
+document.querySelectorAll(".organ").forEach(function(g){
+  g.addEventListener("click", function(){ selectOrgan(g.getAttribute("data-key")); });
+});
+
+/* ================= ANIMATION ================= */
+var STAGES = [
+  {seg:0, el:"an-mouth", no:"ขั้นที่ 1", h:"ปาก", d:"ฟันเคี้ยวอาหารให้เล็กลง น้ำลายคลุกเคล้าและเริ่มย่อยแป้งด้วยเอนไซม์อะไมเลส"},
+  {seg:1, el:"an-eso",  no:"ขั้นที่ 2", h:"หลอดอาหาร", d:"กล้ามเนื้อบีบตัวเป็นจังหวะ ค่อย ๆ รูดอาหารลงสู่กระเพาะอาหาร"},
+  {seg:2, el:"an-stom", no:"ขั้นที่ 3", h:"กระเพาะอาหาร", d:"กระเพาะบีบคลุกอาหาร กรดและเอนไซม์เพปซินย่อยโปรตีนให้เล็กลง"},
+  {seg:3, el:"an-small",no:"ขั้นที่ 4", h:"ลำไส้เล็ก", d:"น้ำดีและเอนไซม์ย่อยอาหารจนสุด แล้วดูดซึมสารอาหารเข้าสู่กระแสเลือด"},
+  {seg:4, el:"an-large",no:"ขั้นที่ 5", h:"ลำไส้ใหญ่", d:"ดูดซึมน้ำกลับเข้าร่างกาย เหลือเป็นกากอาหาร"},
+  {seg:5, el:"an-anus", no:"ขั้นที่ 6", h:"ทวารหนัก", d:"ขับถ่ายกากอาหารออกจากร่างกายเป็นอุจจาระ"}
+];
+// target positions for the food blob (cx,cy in the tract viewBox)
+var BLOB_POS = [
+  {x:150,y:34},{x:150,y:82},{x:148,y:158},{x:150,y:252},{x:150,y:300},{x:150,y:352}
+];
+
+var foodblob = document.getElementById("foodblob");
+var animCaption = document.getElementById("animCaption");
+var animDots = document.getElementById("animDots");
+var btnPlay = document.getElementById("btnPlay");
+var btnRestart = document.getElementById("btnRestart");
+var segEls = document.querySelectorAll(".anim-stage .seg");
+
+var animStep = -1;
+var playing = false;
+var animTimer = null;
+
+// build progress dots
+STAGES.forEach(function(){
+  var i = document.createElement("i");
+  animDots.appendChild(i);
+});
+var dotEls = animDots.querySelectorAll("i");
+
+function moveBlobTo(i){
+  var base = BLOB_POS[0];
+  var target = BLOB_POS[i];
+  var dx = target.x - base.x;
+  var dy = target.y - base.y;
+  foodblob.style.transform = "translate("+dx+"px,"+dy+"px)";
+}
+
+function showStage(i){
+  var s = STAGES[i];
+  // dim other segments, highlight current
+  segEls.forEach(function(g){
+    g.classList.toggle("dim", g.getAttribute("data-seg") !== String(s.seg));
+  });
+  // pulse current organ
+  var el = document.getElementById(s.el);
+  if(el){ el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
+  // move food
+  foodblob.style.opacity = (i===5) ? "0.35" : "1";
+  moveBlobTo(i);
+  // caption
+  animCaption.innerHTML =
+    '<div class="step-no">'+s.no+' / 6</div>' +
+    '<h3>'+s.h+'</h3><p>'+s.d+'</p>';
+  // dots
+  dotEls.forEach(function(d,idx){ d.classList.toggle("on", idx<=i); });
+}
+
+function stepForward(){
+  animStep++;
+  if(animStep >= STAGES.length){
+    // finished
+    stopPlay(true);
+    animCaption.innerHTML =
+      '<div class="step-no">เสร็จสิ้น</div>' +
+      '<h3>ครบวงจรแล้ว! 🎉</h3>' +
+      '<p>อาหารเดินทางจากปากจนถึงการขับถ่ายครบทุกขั้นตอน กด “เริ่มใหม่” เพื่อดูอีกครั้ง</p>';
+    return;
+  }
+  showStage(animStep);
+  animTimer = setTimeout(stepForward, 2400);
+}
+
+function startPlay(){
+  if(playing) return;
+  if(animStep >= STAGES.length-1) resetAnim(false);
+  playing = true;
+  btnPlay.innerHTML = "⏸ หยุด";
+  if(animStep < 0){ stepForward(); }
+  else { animTimer = setTimeout(stepForward, 1200); }
+}
+
+function stopPlay(finished){
+  playing = false;
+  clearTimeout(animTimer);
+  btnPlay.innerHTML = finished ? "▶ เริ่ม" : "▶ เล่นต่อ";
+}
+
+function resetAnim(showFirst){
+  clearTimeout(animTimer);
+  playing = false;
+  animStep = -1;
+  btnPlay.innerHTML = "▶ เริ่ม";
+  foodblob.style.transition = "none";
+  foodblob.style.transform = "translate(0,0)";
+  foodblob.style.opacity = "0";
+  void foodblob.offsetWidth;
+  foodblob.style.transition = "";
+  segEls.forEach(function(g){ g.classList.remove("dim"); });
+  dotEls.forEach(function(d){ d.classList.remove("on"); });
+  animCaption.innerHTML =
+    '<div class="step-no">พร้อมเริ่ม</div>' +
+    '<h3>อาหารเริ่มต้นที่ปาก</h3>' +
+    '<p>กดปุ่ม “เริ่ม” เพื่อชมการเดินทางของอาหารตลอดระบบย่อยอาหาร</p>';
+}
+
+btnPlay.addEventListener("click", function(){
+  if(playing) stopPlay(false); else startPlay();
+});
+btnRestart.addEventListener("click", function(){ resetAnim(true); });
+
+/* ================= QUIZ ================= */
+var QUESTIONS = [
+  {q:"อวัยวะใดเป็นจุดเริ่มต้นของระบบย่อยอาหาร?",
+   c:["กระเพาะอาหาร","ปาก","ลำไส้เล็ก","หลอดอาหาร"], a:1,
+   e:"การย่อยเริ่มต้นที่ปาก ทั้งการเคี้ยวและน้ำลายที่มีเอนไซม์อะไมเลส"},
+  {q:"เอนไซม์อะไมเลสในน้ำลายทำหน้าที่ย่อยสารอาหารชนิดใด?",
+   c:["โปรตีน","ไขมัน","แป้ง","วิตามิน"], a:2,
+   e:"อะไมเลสย่อยแป้งให้กลายเป็นน้ำตาลตั้งแต่ในปาก"},
+  {q:"การบีบตัวของกล้ามเนื้อหลอดอาหารเพื่อลำเลียงอาหารเรียกว่าอะไร?",
+   c:["การดูดซึม","เพอริสตัลซิส (การบีบรูด)","การหมัก","การขับถ่าย"], a:1,
+   e:"เพอริสตัลซิสคือการบีบตัวเป็นจังหวะเพื่อดันอาหารลงสู่กระเพาะ"},
+  {q:"อวัยวะใดย่อยโปรตีนด้วยกรดและเอนไซม์เพปซิน?",
+   c:["ตับ","ลำไส้ใหญ่","กระเพาะอาหาร","ปาก"], a:2,
+   e:"กระเพาะอาหารมีกรดและเพปซินสำหรับย่อยโปรตีนโดยเฉพาะ"},
+  {q:"น้ำดีที่ช่วยย่อยไขมันถูกสร้างมาจากอวัยวะใด?",
+   c:["ตับ","ตับอ่อน","ไต","กระเพาะอาหาร"], a:0,
+   e:"ตับเป็นผู้สร้างน้ำดี ส่วนถุงน้ำดีมีหน้าที่เก็บไว้เท่านั้น"},
+  {q:"ถุงน้ำดีทำหน้าที่อะไร?",
+   c:["สร้างน้ำดี","เก็บและปล่อยน้ำดี","ย่อยโปรตีน","ดูดซึมน้ำ"], a:1,
+   e:"ถุงน้ำดีเก็บน้ำดีจากตับ แล้วปล่อยเข้าลำไส้เล็กเมื่อมีไขมันเข้ามา"},
+  {q:"การดูดซึมสารอาหารเข้าสู่กระแสเลือดเกิดที่อวัยวะใดมากที่สุด?",
+   c:["กระเพาะอาหาร","ลำไส้เล็ก","ลำไส้ใหญ่","หลอดอาหาร"], a:1,
+   e:"ลำไส้เล็กเป็นแหล่งดูดซึมสารอาหารหลักของร่างกาย"},
+  {q:"ลำไส้ใหญ่ทำหน้าที่หลักคืออะไร?",
+   c:["ดูดซึมน้ำและเก็บกากอาหาร","ย่อยไขมัน","สร้างน้ำดี","เคี้ยวอาหาร"], a:0,
+   e:"ลำไส้ใหญ่ดูดซึมน้ำกลับเข้าร่างกาย และเก็บกากอาหารไว้เป็นอุจจาระ"},
+  {q:"ลำดับการเดินทางของอาหารข้อใดถูกต้อง?",
+   c:["ปาก → กระเพาะ → หลอดอาหาร → ลำไส้",
+      "ปาก → หลอดอาหาร → กระเพาะ → ลำไส้เล็ก → ลำไส้ใหญ่",
+      "ปาก → ลำไส้เล็ก → กระเพาะ → ลำไส้ใหญ่",
+      "ปาก → ลำไส้ใหญ่ → ลำไส้เล็ก → กระเพาะ"], a:1,
+   e:"อาหารไปตามลำดับ: ปาก → หลอดอาหาร → กระเพาะ → ลำไส้เล็ก → ลำไส้ใหญ่"},
+  {q:"ตับอ่อนสร้างเอนไซม์ที่ช่วยย่อยสารอาหารชนิดใดบ้าง?",
+   c:["เฉพาะแป้ง","เฉพาะโปรตีน","แป้ง โปรตีน และไขมัน","เฉพาะน้ำ"], a:2,
+   e:"ตับอ่อนสร้างเอนไซม์ที่ย่อยได้ทั้งแป้ง โปรตีน และไขมัน"}
+];
+var KEYS = ["ก","ข","ค","ง"];
+
+var qIndex = 0, qScore = 0, qLocked = false;
+var elCount = document.getElementById("qCount");
+var elBar = document.getElementById("qBar");
+var elQText = document.getElementById("qText");
+var elOptions = document.getElementById("qOptions");
+var elExplain = document.getElementById("qExplain");
+var elNextWrap = document.getElementById("qNextWrap");
+var btnNext = document.getElementById("btnNext");
+var quizPanel = document.getElementById("quizPanel");
+
+function renderQuestion(){
+  qLocked = false;
+  var item = QUESTIONS[qIndex];
+  elCount.textContent = "ข้อ "+(qIndex+1)+"/"+QUESTIONS.length;
+  elBar.style.width = ((qIndex)/QUESTIONS.length*100)+"%";
+  elQText.textContent = item.q;
+  elExplain.className = "explain";
+  elExplain.innerHTML = "";
+  elNextWrap.className = "next-wrap";
+  btnNext.textContent = (qIndex === QUESTIONS.length-1) ? "ดูผลคะแนน →" : "ข้อถัดไป →";
+  elOptions.innerHTML = "";
+  item.c.forEach(function(txt, i){
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = '<span class="key">'+KEYS[i]+'</span><span>'+txt+'</span>';
+    b.addEventListener("click", function(){ answer(i, b); });
+    elOptions.appendChild(b);
+  });
+}
+
+function answer(choice, btn){
+  if(qLocked) return;
+  qLocked = true;
+  var item = QUESTIONS[qIndex];
+  var opts = elOptions.querySelectorAll(".opt");
+  opts.forEach(function(o,i){
+    o.classList.add("locked");
+    if(i === item.a) o.classList.add("correct");
+  });
+  if(choice === item.a){
+    qScore++;
+    elExplain.className = "explain ok show";
+    elExplain.innerHTML = "<b>ถูกต้อง! 🎉</b> "+item.e;
+  }else{
+    btn.classList.add("wrong");
+    elExplain.className = "explain no show";
+    elExplain.innerHTML = "<b>ยังไม่ถูก</b> — คำตอบที่ถูกคือข้อ "+KEYS[item.a]+" · "+item.e;
+  }
+  elBar.style.width = ((qIndex+1)/QUESTIONS.length*100)+"%";
+  elNextWrap.className = "next-wrap show";
+}
+
+btnNext.addEventListener("click", function(){
+  qIndex++;
+  if(qIndex >= QUESTIONS.length) showResult();
+  else renderQuestion();
+});
+
+function showResult(){
+  var pct = qScore/QUESTIONS.length;
+  var emoji, msg;
+  if(pct === 1){ emoji="🏆"; msg="สุดยอดมาก! เข้าใจระบบย่อยอาหารเต็มร้อย"; }
+  else if(pct >= 0.7){ emoji="🎉"; msg="เก่งมาก! เข้าใจเนื้อหาได้ดีเยี่ยม"; }
+  else if(pct >= 0.5){ emoji="💪"; msg="ผ่านแล้ว! ลองทบทวนอวัยวะที่ยังไม่แน่ใจอีกนิด"; }
+  else { emoji="📚"; msg="ไม่เป็นไร ลองกลับไปดูอวัยวะและกลไก แล้วมาลองใหม่นะ"; }
+  quizPanel.innerHTML =
+    '<div class="result">' +
+      '<div class="emoji">'+emoji+'</div>' +
+      '<div class="score">'+qScore+'<small>/'+QUESTIONS.length+'</small></div>' +
+      '<p>'+msg+'</p>' +
+      '<button class="btn primary" id="btnRetry">ทำใหม่อีกครั้ง</button>' +
+    '</div>';
+  document.getElementById("btnRetry").addEventListener("click", resetQuiz);
+}
+
+function resetQuiz(){
+  qIndex = 0; qScore = 0; qLocked = false;
+  quizPanel.innerHTML =
+    '<div class="quiz-top">' +
+      '<span class="count" id="qCount">ข้อ 1/10</span>' +
+      '<div class="bar"><i id="qBar"></i></div>' +
+    '</div>' +
+    '<div class="q-text" id="qText"></div>' +
+    '<div class="options" id="qOptions"></div>' +
+    '<div class="explain" id="qExplain"></div>' +
+    '<div class="next-wrap" id="qNextWrap">' +
+      '<button class="btn primary" id="btnNext">ข้อถัดไป →</button>' +
+    '</div>';
+  // rebind references
+  elCount = document.getElementById("qCount");
+  elBar = document.getElementById("qBar");
+  elQText = document.getElementById("qText");
+  elOptions = document.getElementById("qOptions");
+  elExplain = document.getElementById("qExplain");
+  elNextWrap = document.getElementById("qNextWrap");
+  btnNext = document.getElementById("btnNext");
+  btnNext.addEventListener("click", function(){
+    qIndex++;
+    if(qIndex >= QUESTIONS.length) showResult();
+    else renderQuestion();
+  });
+  renderQuestion();
+}
+renderQuestion();
+
+/* ================= TAB NAV ================= */
+var tabBtns = document.querySelectorAll("nav.tabbar button");
+var sections = document.querySelectorAll(".section");
+tabBtns.forEach(function(b){
+  b.addEventListener("click", function(){
+    var id = b.getAttribute("data-tab");
+    tabBtns.forEach(function(x){ x.classList.toggle("active", x===b); });
+    sections.forEach(function(s){ s.classList.toggle("active", s.id===id); });
+    // pause animation when leaving that tab
+    if(id !== "sec-anim" && playing) stopPlay(false);
+    window.scrollTo(0,0);
+  });
+});
+</script>
+</body>
+</html>
