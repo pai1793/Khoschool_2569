@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563EB">
+<meta name="description" content="สื่อการเรียนรู้แบบโต้ตอบ: วิธีการทางวิทยาศาสตร์ 5 ขั้นตอน และทักษะกระบวนการทางวิทยาศาสตร์ 14 ทักษะ พร้อมแบบฝึกหัด 10 ข้อ สำหรับ ป.6">
+<title>ทักษะกระบวนการทางวิทยาศาสตร์ ป.6</title>
+<style>
+/* ===== พื้นฐาน: สมุดกราฟนักวิทยาศาสตร์ ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --paper:#FBFDFF; --grid:rgba(37,99,235,.065);
+  --ink:#17233F; --mut:#5A6B8C; --edge:#E7EDF7;
+  --blue:#2563EB; --teal:#0E9F8A; --violet:#7C3AED; --orange:#F97316;
+  --ok:#16A34A; --bad:#DC2626;
+  --rad:16px;
+  --shadow:0 1px 3px rgba(23,35,63,.07),0 4px 14px rgba(23,35,63,.06);
+}
+body{
+  font-family:'Sarabun','Noto Sans Thai','Leelawadee UI',-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--paper) ;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  color:var(--ink); line-height:1.7; font-size:16px;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #93B4FF;outline-offset:2px;border-radius:12px}
+small{font-weight:600}
+
+/* ===== ส่วนหัว ===== */
+.hero{max-width:640px;margin:0 auto;padding:26px 20px 14px;text-align:center}
+.scene{position:relative;width:110px;height:96px;margin:0 auto 2px}
+.scene .fl{font-size:62px;line-height:96px;display:inline-block;animation:sway 4.5s ease-in-out infinite;transform-origin:50% 85%}
+.bub{position:absolute;left:50%;bottom:34px;width:9px;height:9px;border-radius:50%;background:var(--teal);opacity:0;animation:rise 2.6s ease-in infinite}
+.bub.b2{width:7px;height:7px;margin-left:-16px;background:var(--blue);animation-delay:.9s}
+.bub.b3{width:5px;height:5px;margin-left:12px;background:var(--orange);animation-delay:1.7s}
+@keyframes rise{0%{transform:translateY(0) scale(.5);opacity:0}18%{opacity:.9}100%{transform:translateY(-56px) scale(1.05);opacity:0}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.hero h1{font-size:clamp(23px,6vw,32px);font-weight:800;line-height:1.35;letter-spacing:-.2px}
+.hero .sub{color:var(--mut);font-weight:700;font-size:14.5px;margin-top:3px}
+.badges{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.badge{background:#fff;border:1.5px solid var(--edge);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;color:var(--blue);box-shadow:var(--shadow)}
+
+/* ===== แถบเมนู (sticky) ===== */
+.tabs{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1.5px solid var(--edge)}
+.tabs-in{display:flex;gap:6px;max-width:640px;margin:0 auto;padding:9px 12px}
+.tabbtn{flex:1;min-height:56px;border-radius:14px;background:#fff;border:1.5px solid var(--edge);
+  color:var(--mut);font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:transform .12s ease,background .2s,color .2s,border-color .2s}
+.tabbtn .ic{font-size:18px;line-height:1.2}
+.tabbtn:active{transform:scale(.95)}
+.tabbtn.on{background:var(--a);border-color:var(--a);color:#fff}
+
+/* ===== เนื้อหา ===== */
+main{max-width:640px;margin:0 auto;padding:14px 14px 44px}
+.panel[hidden]{display:none}
+.note{background:#EEF4FF;border:1.5px solid #D9E5FF;border-radius:var(--rad);padding:11px 14px;font-size:14px;color:#274690;margin-bottom:14px;line-height:1.65}
+.note.teal{background:#EAF8F4;border-color:#C8EBE1;color:#0B5F53}
+.note.violet{background:#F4F0FF;border-color:#E2D8FB;color:#4C2A9E}
+
+/* การ์ดแบบแตะเปิด–ปิด */
+.acc{background:#fff;border:1.5px solid var(--edge);border-radius:var(--rad);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+.acc-h{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;min-height:62px}
+.chip{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:var(--c,#EEF3FF)}
+.chip.num{color:#fff;font-weight:800;font-size:19px}
+.acc-t{flex:1;min-width:0}
+.acc-t b{display:block;font-size:15px;line-height:1.45}
+.acc-t small{color:var(--mut);font-size:11.5px}
+.chev{flex:none;color:#9AA9C7;font-size:13px;transition:transform .3s ease}
+.acc.open .chev{transform:rotate(180deg)}
+.acc-b{max-height:0;overflow:hidden;transition:max-height .38s ease}
+.acc.open .acc-b{max-height:900px}
+.acc-in{padding:0 14px 14px}
+.blk{border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px;line-height:1.65}
+.blk b{font-size:13px}
+.blk.def{background:#F2F7FF}
+.blk.job{background:#FFF7EC}
+.blk.ex{background:#F0FBF4}
+
+/* ไทม์ไลน์ 5 ขั้นตอน */
+.arrow{display:flex;justify-content:center;color:#AEBDDE;font-size:19px;margin:-3px 0 7px;animation:pulse 1.7s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes pulse{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(4px);opacity:1}}
+
+/* กล่องตัวแปร 3 ชนิด */
+.var{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:9px 12px;margin-top:8px;font-size:13.5px;line-height:1.6}
+.var .tag{flex:none;font-size:11.5px;font-weight:800;color:#fff;border-radius:8px;padding:2px 9px;margin-top:2px;white-space:nowrap}
+.v1{background:#FFF1EC}.v1 .tag{background:#EA580C}
+.v2{background:#F0F6FF}.v2 .tag{background:#2563EB}
+.v3{background:#F3F0FF}.v3 .tag{background:#7C3AED}
+
+/* กล่องเปรียบเทียบท้ายบท */
+.cmp{background:#fff;border:1.5px solid var(--edge);border-radius:var(--rad);box-shadow:var(--shadow);padding:13px 15px;margin-top:6px;font-size:13.5px;line-height:1.7}
+.cmp h4{font-size:14.5px;margin-bottom:6px}
+.cmp .row{padding:7px 0;border-top:1px dashed var(--edge)}
+.cmp .row:first-of-type{border-top:0}
+
+/* หัวข้อย่อยในแท็บ */
+.sec-h{display:flex;align-items:center;gap:8px;margin:2px 2px 10px;font-size:17px;font-weight:800}
+.count{font-size:11.5px;background:var(--a,#2563EB);color:#fff;border-radius:999px;padding:2px 10px;font-weight:800}
+
+/* เอฟเฟกต์ตอนเปิดแท็บ */
+.panel.enter .fx{animation:fadeUp .45s both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ===== แบบฝึกหัด ===== */
+.qcard{background:#fff;border:1.5px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qpill{font-weight:800;color:var(--violet);background:#F3F0FF;border-radius:999px;padding:3px 12px;font-size:12.5px}
+.qscore{font-size:12.5px;color:var(--mut);font-weight:800}
+.pbar{height:8px;border-radius:999px;background:#EDF1F9;overflow:hidden;margin-bottom:14px}
+.pfill{height:100%;background:linear-gradient(90deg,#7C3AED,#2563EB);border-radius:999px;transition:width .45s ease}
+.qtext{font-size:16px;font-weight:700;line-height:1.65;margin-bottom:13px}
+.ch{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#F7F9FE;border:2px solid var(--edge);
+  border-radius:14px;padding:11px 12px;margin-bottom:9px;font-size:14.5px;font-weight:600;min-height:52px;line-height:1.5;
+  transition:transform .12s,border-color .15s,background .15s,opacity .2s}
+.ch .ab{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #D8E1F3;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--mut)}
+.ch:not(:disabled):active{transform:scale(.985)}
+.ch:disabled{cursor:default}
+.ch.correct{background:#EAF9EF;border-color:var(--ok);animation:pop .35s ease}
+.ch.correct .ab{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.wrong{background:#FDEEEE;border-color:var(--bad);animation:shake .3s ease}
+.ch.wrong .ab{background:var(--bad);border-color:var(--bad);color:#fff}
+.ch.dim{opacity:.55}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+.expl{border-radius:12px;padding:11px 13px;font-size:13.5px;margin-top:3px;line-height:1.65;animation:fadeUp .3s both}
+.expl.good{background:#EAF9EF;color:#14532D}
+.expl.badx{background:#FFF7EC;color:#7C2D12}
+.nextbtn{width:100%;margin-top:12px;background:var(--blue);color:#fff;font-weight:800;font-size:15.5px;border-radius:14px;padding:13px;min-height:52px;transition:transform .12s}
+.nextbtn:active{transform:scale(.98)}
+.ghostbtn{width:100%;margin-top:10px;background:#fff;border:2px solid #D8E1F3;color:var(--blue);font-weight:800;font-size:14.5px;border-radius:14px;padding:11px;min-height:50px}
+.scorewrap{text-align:center}
+.bigem{font-size:52px;line-height:1.2;animation:pop2 .55s ease both}
+@keyframes pop2{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.ring{width:132px;height:132px;border-radius:50%;margin:10px auto 4px;display:grid;place-items:center;position:relative;
+  background:conic-gradient(var(--ok) calc(var(--p)*1%),#EDF1F9 0)}
+.ring::before{content:'';position:absolute;inset:11px;background:#fff;border-radius:50%}
+.ring b{position:relative;font-size:30px;font-weight:800}
+.ring small{position:relative;font-size:13px;color:var(--mut)}
+.msg{font-weight:800;font-size:16.5px;margin-top:8px}
+.review{text-align:left;margin-top:14px;background:#FFF7EC;border:1.5px solid #F5E3C0;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.65}
+.review .rv{margin-top:8px;padding-top:8px;border-top:1px dashed #EAD3A2}
+.review .rva{color:#166534;font-weight:800}
+
+footer{max-width:640px;margin:0 auto;padding:0 20px 34px;text-align:center;color:var(--mut);font-size:12px;font-weight:600}
+
+/* ลดการเคลื่อนไหวตามการตั้งค่าเครื่อง */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="scene" aria-hidden="true">
+    <span class="bub"></span><span class="bub b2"></span><span class="bub b3"></span>
+    <span class="fl">🧪</span>
+  </div>
+  <h1>ทักษะกระบวนการทางวิทยาศาสตร์</h1>
+  <p class="sub">วิชาวิทยาศาสตร์ ชั้นประถมศึกษาปีที่ 6</p>
+  <div class="badges">
+    <span class="badge">🧭 วิธีการ 5 ขั้นตอน</span>
+    <span class="badge">🔍 ทักษะพื้นฐาน 8</span>
+    <span class="badge">🚀 ทักษะขั้นสูง 6</span>
+    <span class="badge">✏️ แบบฝึกหัด 10 ข้อ</span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="เมนูบทเรียน">
+  <div class="tabs-in">
+    <button type="button" class="tabbtn on" data-tab="p-method" style="--a:#2563EB" aria-selected="true"><span class="ic">🧭</span>วิธีการ<br>5 ขั้น</button>
+    <button type="button" class="tabbtn" data-tab="p-basic" style="--a:#0E9F8A" aria-selected="false"><span class="ic">🔍</span>พื้นฐาน<br>8 ทักษะ</button>
+    <button type="button" class="tabbtn" data-tab="p-adv" style="--a:#7C3AED" aria-selected="false"><span class="ic">🚀</span>ขั้นสูง<br>6 ทักษะ</button>
+    <button type="button" class="tabbtn" data-tab="p-quiz" style="--a:#F97316" aria-selected="false"><span class="ic">✏️</span>แบบ<br>ฝึกหัด</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= แท็บ 1: วิธีการทางวิทยาศาสตร์ ================= -->
+<section id="p-method" class="panel enter">
+  <div class="sec-h fx" style="--i:0">🧭 วิธีการทางวิทยาศาสตร์ <span class="count" style="--a:#2563EB">5 ขั้นตอน</span></div>
+  <div class="note fx" style="--i:1"><b>วิธีการทางวิทยาศาสตร์</b> คือขั้นตอนที่นักวิทยาศาสตร์ใช้ค้นหาความรู้และคำตอบอย่างเป็นระบบ<br>👉 แตะการ์ดแต่ละขั้นเพื่อดูความหมายและตัวอย่าง (ตัวอย่างทั้ง 5 ขั้นเป็นการทดลองเรื่องเดียวกัน: <b>ต้นถั่วเขียวกับแสงแดด 🌱</b>)</div>
+
+  <div class="list">
+    <div class="acc fx" style="--i:2">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip num" style="background:#F25C3B">1</span>
+        <span class="acc-t"><b>🔍 ระบุปัญหา</b><small>สังเกต แล้วตั้งคำถามที่อยากรู้</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> เริ่มจากการสังเกตสิ่งรอบตัว แล้วตั้ง "คำถาม" ที่อยากรู้คำตอบให้ชัดเจน เจาะจง และตรวจสอบได้จริง</div>
+        <div class="blk ex">🌱 <b>ตัวอย่าง:</b> สังเกตว่าต้นถั่วเขียวริมหน้าต่างโตเร็วกว่าต้นในมุมมืด จึงตั้งปัญหาว่า "แสงแดดมีผลต่อการเจริญเติบโตของต้นถั่วเขียวหรือไม่"</div>
+      </div></div>
+    </div>
+    <div class="arrow fx" style="--i:3;--d:0s">▼</div>
+
+    <div class="acc fx" style="--i:3">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip num" style="background:#D97706">2</span>
+        <span class="acc-t"><b>💡 ตั้งสมมติฐาน</b><small>คาดคะเนคำตอบล่วงหน้า "ถ้า…แล้ว…"</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> คาดคะเนคำตอบของปัญหาล่วงหน้าอย่างมีเหตุผล (ยังไม่รู้ว่าถูกหรือผิด ต้องทดลองพิสูจน์) นิยมเขียนในรูป <b>"ถ้า…แล้ว…"</b></div>
+        <div class="blk ex">🌱 <b>ตัวอย่าง:</b> "ถ้าแสงแดดมีผลต่อการเจริญเติบโต แล้วต้นถั่วเขียวที่ได้รับแสงแดดจะเติบโตดีกว่าต้นที่ไม่ได้รับแสงแดด"</div>
+      </div></div>
+    </div>
+    <div class="arrow fx" style="--i:4;--d:.25s">▼</div>
+
+    <div class="acc fx" style="--i:4">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip num" style="background:#16A34A">3</span>
+        <span class="acc-t"><b>🧪 ทดลอง</b><small>ลงมือตรวจสอบสมมติฐาน</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> ออกแบบและลงมือทดลองเพื่อตรวจสอบสมมติฐาน โดยกำหนดตัวแปรต้น ตัวแปรตาม และควบคุมสิ่งอื่น ๆ ให้เหมือนกันทุกชุด</div>
+        <div class="blk ex">🌱 <b>ตัวอย่าง:</b> ปลูกถั่วเขียว 2 กระถาง ทุกอย่างเหมือนกันหมด ต่างกันแค่ <b>กระถาง ก</b> วางกลางแดด / <b>กระถาง ข</b> วางในที่มืด</div>
+      </div></div>
+    </div>
+    <div class="arrow fx" style="--i:5;--d:.5s">▼</div>
+
+    <div class="acc fx" style="--i:5">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip num" style="background:#2563EB">4</span>
+        <span class="acc-t"><b>📋 รวบรวมข้อมูล</b><small>สังเกต วัด บันทึกผลตามจริง</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> สังเกต วัด และบันทึกผลการทดลองตามความเป็นจริง แล้วนำข้อมูลมาจัดกระทำให้อ่านง่าย เช่น ทำเป็นตารางหรือกราฟ</div>
+        <div class="blk ex">🌱 <b>ตัวอย่าง:</b> วัดความสูงต้นถั่วทั้ง 2 กระถางทุกวัน เป็นเวลา 7 วัน บันทึกลงตาราง แล้วเขียนเป็นกราฟแท่ง</div>
+      </div></div>
+    </div>
+    <div class="arrow fx" style="--i:6;--d:.75s">▼</div>
+
+    <div class="acc fx" style="--i:6">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip num" style="background:#7C3AED">5</span>
+        <span class="acc-t"><b>✅ สรุปผล</b><small>ตีความข้อมูล ตอบปัญหาที่ตั้งไว้</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> ตีความหมายข้อมูลที่ได้ แล้วสรุปว่าผลการทดลองตรงกับสมมติฐานหรือไม่ พร้อมตอบปัญหาที่ตั้งไว้ในขั้นแรก</div>
+        <div class="blk ex">🌱 <b>ตัวอย่าง:</b> ต้นในกระถาง ก (ได้รับแสง) สูงกว่ากระถาง ข ชัดเจน → สรุปว่า "แสงแดดมีผลต่อการเจริญเติบโตของต้นถั่วเขียว" ตรงตามสมมติฐาน</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= แท็บ 2: ทักษะขั้นพื้นฐาน 8 ================= -->
+<section id="p-basic" class="panel" hidden>
+  <div class="sec-h fx" style="--i:0">🔍 ทักษะขั้นพื้นฐาน <span class="count" style="--a:#0E9F8A">8 ทักษะ</span></div>
+  <div class="note teal fx" style="--i:1">ทักษะขั้นพื้นฐานใช้บ่อยในการ <b>สังเกตและรวบรวมข้อมูล</b> เป็นรากฐานของทุกการทดลอง<br>👉 แตะการ์ดเพื่อดูความหมายและตัวอย่าง</div>
+
+  <div class="list">
+    <div class="acc fx" style="--i:2">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#E6F6F2">👀</span>
+        <span class="acc-t"><b>1. การสังเกต</b><small>Observing</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> ใช้ประสาทสัมผัสทั้ง 5 (ตา หู จมูก ลิ้น ผิวกาย) เก็บข้อมูลตามความเป็นจริง <b>โดยไม่ใส่ความคิดเห็นส่วนตัว</b></div>
+        <div class="blk job">⭐ <b>จำง่าย ๆ:</b> ถ้าเริ่ม "เดา" หรือเติมความคิดเห็นเมื่อไร จะไม่ใช่การสังเกตแล้ว แต่กลายเป็นการลงความเห็นจากข้อมูล</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> "ดอกกุหลาบสีแดง กลีบเรียงซ้อนกัน มีกลิ่นหอม" — บอกเฉพาะสิ่งที่รับรู้ได้จริง</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:3">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#E6F6F2">📏</span>
+        <span class="acc-t"><b>2. การวัด</b><small>Measuring</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> เลือกใช้เครื่องมือวัดที่เหมาะสมเพื่อหาปริมาณที่แน่นอน และต้องบอกค่าพร้อม <b>"หน่วย"</b> เสมอ</div>
+        <div class="blk job">🧰 <b>เครื่องมือวัด:</b> ไม้บรรทัด สายวัด เครื่องชั่ง กระบอกตวง เทอร์มอมิเตอร์ นาฬิกาจับเวลา</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> ใบไม้ยาว 12.5 เซนติเมตร / น้ำมีอุณหภูมิ 28 องศาเซลเซียส</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:4">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#E6F6F2">🔢</span>
+        <span class="acc-t"><b>3. การใช้จำนวน</b><small>Using Numbers</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> นับจำนวนและนำตัวเลขมาคำนวณ (บวก ลบ คูณ หาร หาค่าเฉลี่ย ร้อยละ) เพื่อสื่อความหมายให้ชัดเจนขึ้น</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> เพาะเมล็ดถั่ว 20 เมล็ด งอก 18 เมล็ด คิดเป็นร้อยละ 90</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:5">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#E6F6F2">🗂️</span>
+        <span class="acc-t"><b>4. การจำแนกประเภท</b><small>Classifying</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> แบ่งกลุ่มสิ่งของหรือข้อมูลโดยใช้ <b>"เกณฑ์"</b> อย่างใดอย่างหนึ่ง เช่น สี ขนาด รูปร่าง ลักษณะ หรือประโยชน์</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> แบ่งสัตว์ออกเป็นกลุ่ม "มีกระดูกสันหลัง" กับ "ไม่มีกระดูกสันหลัง"</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:6">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#E6F6F2">🧭</span>
+        <span class="acc-t"><b>5. การหาความสัมพันธ์ระหว่างสเปซกับสเปซ และสเปซกับเวลา</b><small>Space/Space &amp; Space/Time Relationship</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> บอกตำแหน่ง ทิศทาง ระยะทาง และรูปร่าง 2 มิติ–3 มิติ ของวัตถุ (สเปซกับสเปซ) และการเปลี่ยนตำแหน่งหรือรูปร่างของวัตถุเมื่อเวลาผ่านไป (สเปซกับเวลา)</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> เงาเสาธงตอนเช้าทอดยาว พอใกล้เที่ยงเงาสั้นลง — ตำแหน่งและขนาดของเงาเปลี่ยนตามเวลา</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:7">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#E6F6F2">📊</span>
+        <span class="acc-t"><b>6. การจัดกระทำและสื่อความหมายข้อมูล</b><small>Organizing &amp; Communicating Data</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> นำข้อมูลดิบที่รวบรวมได้มาจัดรูปแบบใหม่ให้เข้าใจง่ายและเห็นความหมายชัดขึ้น เช่น ทำเป็นตาราง กราฟแท่ง แผนภูมิ หรือแผนผัง</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> นำความสูงต้นถั่วที่วัดได้ทั้ง 7 วัน มาเขียนเป็นกราฟแท่ง เพื่อนดูแล้วเข้าใจทันที</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:8">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#E6F6F2">💬</span>
+        <span class="acc-t"><b>7. การลงความเห็นจากข้อมูล</b><small>Inferring</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> อธิบายหรือแปลความหมายข้อมูลที่สังเกตได้ โดย <b>"เพิ่มความคิดเห็น"</b> จากเหตุผลและประสบการณ์เดิมเข้าไป</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> เห็นพื้นหน้าบ้านเปียก → ลงความเห็นว่า "เมื่อคืนฝนคงตก"</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:9">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#E6F6F2">🔮</span>
+        <span class="acc-t"><b>8. การพยากรณ์</b><small>Predicting</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> คาดคะเนสิ่งที่ <b>"ยังไม่เกิดขึ้น"</b> ล่วงหน้า โดยอาศัยข้อมูล การสังเกต หรือแบบรูปที่พบซ้ำ ๆ</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> เห็นเมฆดำเต็มท้องฟ้า → พยากรณ์ว่า "อีกไม่นานฝนจะตก"</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="cmp fx" style="--i:10">
+    <h4>⭐ สามทักษะที่ข้อสอบชอบถาม — แยกให้ออก!</h4>
+    <div class="row">👀 <b>สังเกต</b> = บอกสิ่งที่รับรู้ได้จริง "ตอนนี้" (ไม่เติมความคิดเห็น)</div>
+    <div class="row">💬 <b>ลงความเห็น</b> = อธิบายสิ่งที่ "เกิดขึ้นแล้ว" โดยเติมความคิดเห็น</div>
+    <div class="row">🔮 <b>พยากรณ์</b> = คาดคะเนสิ่งที่ "ยังไม่เกิด" ในอนาคต</div>
+  </div>
+</section>
+
+<!-- ================= แท็บ 3: ทักษะขั้นสูง 6 ================= -->
+<section id="p-adv" class="panel" hidden>
+  <div class="sec-h fx" style="--i:0">🚀 ทักษะขั้นสูง <span class="count" style="--a:#7C3AED">6 ทักษะ</span></div>
+  <div class="note violet fx" style="--i:1">ทักษะขั้นสูง (ขั้นบูรณาการ) ซับซ้อนขึ้น ใช้สำหรับ <b>ออกแบบการทดลอง วิเคราะห์ และสรุปผล</b><br>👉 แตะการ์ดเพื่อดูความหมายและตัวอย่าง</div>
+
+  <div class="list">
+    <div class="acc fx" style="--i:2">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#F1EBFE">💡</span>
+        <span class="acc-t"><b>1. การตั้งสมมติฐาน</b><small>Formulating Hypotheses</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> คาดคะเนคำตอบของปัญหาล่วงหน้าอย่างมีเหตุผล ก่อนลงมือทดลอง นิยมเขียนในรูป "ถ้า…แล้ว…"</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> "ถ้าปุ๋ยมีผลต่อการเจริญเติบโต แล้วต้นที่ใส่ปุ๋ยจะสูงกว่าต้นที่ไม่ใส่ปุ๋ย"</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:3">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#F1EBFE">📖</span>
+        <span class="acc-t"><b>2. การกำหนดนิยามเชิงปฏิบัติการ</b><small>Operational Definition</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> กำหนดความหมายของคำหรือตัวแปรในการทดลองให้ชัดเจน จนสามารถ <b>สังเกตและวัดได้จริง</b></div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> กำหนดว่า "การเจริญเติบโต" หมายถึง ความสูงของลำต้นที่วัดจากโคนต้นถึงยอด มีหน่วยเป็นเซนติเมตร</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:4">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#F1EBFE">⚖️</span>
+        <span class="acc-t"><b>3. การกำหนดและควบคุมตัวแปร</b><small>Identifying &amp; Controlling Variables</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> แยกให้ออกว่าอะไรคือสิ่งที่ต้องการทดสอบ อะไรคือผลที่ตามมา และอะไรที่ต้องจัดให้เหมือนกันทุกชุดการทดลอง</div>
+        <div class="var v1"><span class="tag">ตัวแปรต้น</span><span>สิ่งที่เรา <b>"จงใจเปลี่ยน"</b> เพื่อทดสอบ เช่น ปริมาณปุ๋ย</span></div>
+        <div class="var v2"><span class="tag">ตัวแปรตาม</span><span><b>"ผล"</b> ที่เกิดขึ้นตามตัวแปรต้น ต้องสังเกตหรือวัด เช่น ความสูงของต้น</span></div>
+        <div class="var v3"><span class="tag">ตัวแปรควบคุม</span><span>สิ่งที่ต้อง <b>"จัดให้เหมือนกันทุกชุด"</b> เช่น ชนิดเมล็ด ดิน น้ำ แสง</span></div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:5">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#F1EBFE">🧪</span>
+        <span class="acc-t"><b>4. การทดลอง</b><small>Experimenting</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> ลงมือปฏิบัติจริงเพื่อตรวจสอบสมมติฐาน มี 3 ส่วนสำคัญ: <b>ออกแบบการทดลอง → ปฏิบัติการทดลอง → บันทึกผล</b></div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> ทดลองปลูกถั่ว 2 ชุด (ใส่ปุ๋ย / ไม่ใส่ปุ๋ย) แล้วบันทึกความสูงทุกวัน</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:6">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#F1EBFE">🧩</span>
+        <span class="acc-t"><b>5. การตีความหมายข้อมูลและลงข้อสรุป</b><small>Interpreting Data &amp; Conclusion</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> แปลความหมายจากข้อมูล ตาราง หรือกราฟ แล้วสรุปความสัมพันธ์ของข้อมูลทั้งหมด เพื่อตอบปัญหาที่ตั้งไว้</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> กราฟชี้ว่าต้นที่ใส่ปุ๋ยสูงกว่าเฉลี่ย 4 ซม. → สรุปว่า ปุ๋ยมีผลต่อการเจริญเติบโตของต้นถั่ว</div>
+      </div></div>
+    </div>
+
+    <div class="acc fx" style="--i:7">
+      <button type="button" class="acc-h" aria-expanded="false">
+        <span class="chip" style="--c:#F1EBFE">🌐</span>
+        <span class="acc-t"><b>6. การสร้างแบบจำลอง</b><small>Formulating Models</small></span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="acc-b"><div class="acc-in">
+        <div class="blk def">💡 <b>ความหมาย:</b> สร้างสิ่งที่ใช้แทนของจริง เช่น หุ่นจำลอง แผนภาพ แผนผัง เพื่ออธิบายสิ่งที่เข้าใจยาก มองไม่เห็น หรือมีขนาดใหญ่/เล็กเกินไป</div>
+        <div class="blk ex">🧪 <b>ตัวอย่าง:</b> ปั้นแบบจำลองระบบสุริยะ เพื่ออธิบายการโคจรของดาวเคราะห์รอบดวงอาทิตย์</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= แท็บ 4: แบบฝึกหัด ================= -->
+<section id="p-quiz" class="panel" hidden>
+  <div class="sec-h fx" style="--i:0">✏️ แบบฝึกหัดท้ายบท <span class="count" style="--a:#F97316">10 ข้อ</span></div>
+  <div id="quizbox" class="fx" style="--i:1"></div>
+</section>
+
+</main>
+
+<footer>สื่อการเรียนรู้แบบโต้ตอบ • วิทยาศาสตร์ ป.6 • เปิดใช้งานได้แม้ไม่มีอินเทอร์เน็ต 🔬</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- สลับแท็บ ---------- */
+var tabs=[].slice.call(document.querySelectorAll('.tabbtn'));
+var panels=[].slice.call(document.querySelectorAll('.panel'));
+function show(id){
+  tabs.forEach(function(b){
+    var on=b.getAttribute('data-tab')===id;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-selected',on?'true':'false');
+  });
+  panels.forEach(function(p){p.hidden=(p.id!==id);});
+  var p=document.getElementById(id);
+  p.classList.remove('enter');
+  void p.offsetWidth; /* บังคับให้เล่นแอนิเมชันใหม่ */
+  p.classList.add('enter');
+  window.scrollTo(0,0);
+}
+tabs.forEach(function(b){
+  b.addEventListener('click',function(){show(b.getAttribute('data-tab'));});
+});
+
+/* ---------- การ์ดแตะเปิด–ปิด (เปิดทีละใบ) ---------- */
+[].slice.call(document.querySelectorAll('.list')).forEach(function(list){
+  list.addEventListener('click',function(e){
+    var h=e.target.closest('.acc-h');
+    if(!h||!list.contains(h))return;
+    var acc=h.parentElement;
+    var wasOpen=acc.classList.contains('open');
+    [].slice.call(list.querySelectorAll('.acc.open')).forEach(function(o){
+      o.classList.remove('open');
+      o.querySelector('.acc-h').setAttribute('aria-expanded','false');
+    });
+    if(!wasOpen){
+      acc.classList.add('open');
+      h.setAttribute('aria-expanded','true');
+    }
+  });
+});
+
+/* ---------- ข้อมูลแบบฝึกหัด (a = ตำแหน่งคำตอบถูกก่อนสลับ) ---------- */
+var QUIZ=[
+ {q:'ขั้นตอน "แรก" ของวิธีการทางวิทยาศาสตร์คือข้อใด',
+  c:['ตั้งสมมติฐาน','ระบุปัญหา','ทำการทดลอง','สรุปผล'],a:1,
+  ex:'วิธีการทางวิทยาศาสตร์เริ่มจากการสังเกต แล้ว "ระบุปัญหา" ให้ชัดเจนก่อน จึงจะตั้งสมมติฐานได้'},
+ {q:'ข้อความ "ถ้ารดน้ำต้นถั่วเขียวทุกวัน แล้วต้นถั่วเขียวจะเจริญเติบโตดี" จัดอยู่ในขั้นตอนใดของวิธีการทางวิทยาศาสตร์',
+  c:['ระบุปัญหา','ตั้งสมมติฐาน','รวบรวมข้อมูล','สรุปผล'],a:1,
+  ex:'ข้อความรูปแบบ "ถ้า…แล้ว…" คือการคาดคะเนคำตอบล่วงหน้า = การตั้งสมมติฐาน'},
+ {q:'ทักษะที่ใช้ประสาทสัมผัสทั้ง 5 เก็บข้อมูลตามความเป็นจริง โดยไม่ใส่ความคิดเห็นส่วนตัว คือทักษะใด',
+  c:['การวัด','การพยากรณ์','การสังเกต','การลงความเห็นจากข้อมูล'],a:2,
+  ex:'การสังเกตใช้ตา หู จมูก ลิ้น ผิวกาย เก็บข้อมูลตามจริง โดยไม่เติมความคิดเห็นลงไป'},
+ {q:'ฟ้าใช้เทอร์มอมิเตอร์วัดอุณหภูมิของน้ำได้ 28 องศาเซลเซียส ฟ้าใช้ทักษะใด',
+  c:['การสังเกต','การวัด','การใช้จำนวน','การทดลอง'],a:1,
+  ex:'การใช้เครื่องมือวัด (เทอร์มอมิเตอร์) เพื่อให้ได้ปริมาณที่แน่นอนพร้อมหน่วย คือทักษะการวัด'},
+ {q:'การแบ่งใบไม้ออกเป็นกลุ่มตามรูปร่างของขอบใบ เป็นทักษะใด',
+  c:['การสังเกต','การจัดกระทำและสื่อความหมายข้อมูล','การจำแนกประเภท','การสร้างแบบจำลอง'],a:2,
+  ex:'การแบ่งกลุ่มโดยใช้เกณฑ์ (รูปร่างของขอบใบ) คือทักษะการจำแนกประเภท'},
+ {q:'การนำผลการทดลองมาเขียนเป็นตารางและกราฟแท่ง เป็นทักษะใด',
+  c:['การลงความเห็นจากข้อมูล','การตีความหมายข้อมูลและลงข้อสรุป','การใช้จำนวน','การจัดกระทำและสื่อความหมายข้อมูล'],a:3,
+  ex:'การนำข้อมูลดิบมาจัดรูปแบบใหม่เป็นตาราง กราฟ แผนภูมิ คือการจัดกระทำและสื่อความหมายข้อมูล'},
+ {q:'การทดลองเรื่อง "แสงแดดมีผลต่อการเจริญเติบโตของต้นถั่วเขียวหรือไม่" สิ่งที่เป็น "ตัวแปรต้น" คือข้อใด',
+  c:['ความสูงของต้นถั่วเขียว','แสงแดด','ชนิดของเมล็ดถั่ว','ปริมาณน้ำที่รด'],a:1,
+  ex:'ตัวแปรต้นคือสิ่งที่เราจงใจเปลี่ยนเพื่อทดสอบ ในที่นี้คือแสงแดด (ได้รับ / ไม่ได้รับ) ส่วนความสูงคือตัวแปรตาม'},
+ {q:'ในการทดลองเรื่อง "แสงแดดมีผลต่อการเจริญเติบโตของต้นถั่วเขียวหรือไม่" ความสูงของต้นถั่วเขียว จัดเป็นตัวแปรชนิดใด',
+  c:['ตัวแปรตาม','ตัวแปรต้น','ตัวแปรควบคุม','ตัวแปรพิเศษ'],a:0,
+  ex:'ความสูงคือ "ผล" ที่เกิดขึ้นตามตัวแปรต้น (แสงแดด) จึงเป็นตัวแปรตาม'},
+ {q:'ก้องเห็นพื้นหน้าบ้านเปียก จึงพูดว่า "เมื่อคืนฝนคงตก" ก้องใช้ทักษะใด',
+  c:['การสังเกต','การพยากรณ์','การลงความเห็นจากข้อมูล','การวัด'],a:2,
+  ex:'เป็นการอธิบายสิ่งที่ "เกิดขึ้นแล้ว" โดยเพิ่มความคิดเห็น = การลงความเห็นจากข้อมูล (ต่างจากการพยากรณ์ที่คาดสิ่งที่ยังไม่เกิด)'},
+ {q:'การปั้นดินน้ำมันเป็นแบบจำลองระบบสุริยะ เพื่ออธิบายการโคจรของดาวเคราะห์ เป็นทักษะใด',
+  c:['การทดลอง','การสร้างแบบจำลอง','การกำหนดนิยามเชิงปฏิบัติการ','การตีความหมายข้อมูลและลงข้อสรุป'],a:1,
+  ex:'การสร้างสิ่งที่ใช้แทนของจริงเพื่ออธิบายแนวคิดที่เข้าใจยาก คือทักษะการสร้างแบบจำลอง'}
+];
+
+var box=document.getElementById('quizbox');
+var LET=['ก','ข','ค','ง'];
+var order=[],qi=0,score=0,wrong=[],locked=false;
+
+function shuf(a){
+  for(var i=a.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=a[i];a[i]=a[j];a[j]=t;
+  }
+  return a;
+}
+
+function startScreen(){
+  box.innerHTML=
+   '<div class="qcard scorewrap">'
+  +'<div class="bigem">✏️</div>'
+  +'<h3 style="font-size:19px;margin-top:2px">พร้อมทดสอบความรู้หรือยัง?</h3>'
+  +'<p style="color:#5A6B8C;font-size:14px;margin-top:6px;line-height:1.7">10 ข้อ • 4 ตัวเลือก • ตอบแล้วดูเฉลยพร้อมคำอธิบายทันที<br>ลำดับข้อและตัวเลือกจะสลับใหม่ทุกครั้งที่เริ่ม</p>'
+  +'<button type="button" class="nextbtn" id="startbtn" style="background:#7C3AED">เริ่มทำแบบฝึกหัด 🚀</button>'
+  +'</div>';
+  document.getElementById('startbtn').addEventListener('click',start);
+}
+
+function start(){
+  order=shuf(QUIZ.map(function(it){
+    return {
+      q:it.q, ex:it.ex,
+      ch:shuf(it.c.map(function(t,i){return {t:t,ok:(i===it.a)};}))
+    };
+  }));
+  qi=0;score=0;wrong=[];
+  render();
+}
+
+function render(){
+  locked=false;
+  var it=order[qi];
+  var h='<div class="qcard">'
+   +'<div class="qtop"><span class="qpill">ข้อ '+(qi+1)+' / '+order.length+'</span>'
+   +'<span class="qscore" id="sc">คะแนน '+score+'</span></div>'
+   +'<div class="pbar"><div class="pfill" id="pf" style="width:'+(qi/order.length*100)+'%"></div></div>'
+   +'<div class="qtext">'+it.q+'</div>'
+   +'<div id="chs">';
+  it.ch.forEach(function(c,i){
+    h+='<button type="button" class="ch" data-i="'+i+'"><span class="ab">'+LET[i]+'</span><span>'+c.t+'</span></button>';
+  });
+  h+='</div><div id="fb"></div></div>';
+  box.innerHTML=h;
+  document.getElementById('chs').addEventListener('click',onPick);
+  window.scrollTo(0,0);
+}
+
+function onPick(e){
+  var b=e.target.closest('.ch');
+  if(!b||locked)return;
+  locked=true;
+  var it=order[qi];
+  var i=Number(b.getAttribute('data-i'));
+  var pick=it.ch[i];
+  var corr='';
+  it.ch.forEach(function(c){if(c.ok)corr=c.t;});
+  [].slice.call(box.querySelectorAll('.ch')).forEach(function(bt,k){
+    bt.disabled=true;
+    if(it.ch[k].ok)bt.classList.add('correct');
+    else if(k===i)bt.classList.add('wrong');
+    else bt.classList.add('dim');
+  });
+  var fb=document.getElementById('fb');
+  if(pick.ok){
+    score++;
+    fb.innerHTML='<div class="expl good">✅ <b>ถูกต้อง!</b> '+it.ex+'</div>';
+  }else{
+    wrong.push({n:qi+1,q:it.q,c:corr});
+    fb.innerHTML='<div class="expl badx">❌ <b>ยังไม่ถูก</b> — คำตอบที่ถูกคือ <b>'+corr+'</b><br>'+it.ex+'</div>';
+  }
+  fb.innerHTML+='<button type="button" class="nextbtn" id="nx">'
+    +((qi+1<order.length)?'ข้อถัดไป ➜':'ดูสรุปคะแนน 🏁')+'</button>';
+  document.getElementById('pf').style.width=((qi+1)/order.length*100)+'%';
+  document.getElementById('sc').textContent='คะแนน '+score;
+  document.getElementById('nx').addEventListener('click',function(){
+    qi++;
+    if(qi<order.length)render();else end();
+  });
+}
+
+function end(){
+  var p=Math.round(score/order.length*100);
+  var em,msg;
+  if(score===10){em='🏆';msg='ยอดเยี่ยม! เต็ม 10 คะแนน สุดยอดนักวิทยาศาสตร์ตัวจริง';}
+  else if(score>=8){em='🎉';msg='เก่งมาก! อีกนิดเดียวก็เต็มแล้ว';}
+  else if(score>=6){em='👍';msg='ดีมาก ทบทวนอีกหน่อยจะแม่นขึ้นแน่นอน';}
+  else if(score>=4){em='📘';msg='พอใช้ ลองกลับไปอ่านการ์ดเนื้อหา แล้วทำใหม่อีกครั้งนะ';}
+  else{em='💪';msg='ไม่เป็นไร กลับไปอ่านเนื้อหาแล้วลองใหม่ สู้ ๆ!';}
+  var h='<div class="qcard scorewrap">'
+   +'<div class="bigem">'+em+'</div>'
+   +'<div class="ring" style="--p:'+p+'"><b>'+score+'</b><small>&nbsp;/ 10</small></div>'
+   +'<div class="msg">'+msg+'</div>';
+  if(wrong.length){
+    h+='<div class="review"><b>📌 ข้อที่ควรทบทวน</b>';
+    wrong.forEach(function(w){
+      h+='<div class="rv"><b>ข้อ '+w.n+':</b> '+w.q+'<br><span class="rva">✔ คำตอบ: '+w.c+'</span></div>';
+    });
+    h+='</div>';
+  }
+  h+='<button type="button" class="nextbtn" id="again" style="background:#7C3AED">ทำอีกครั้ง 🔄</button>'
+   +'<button type="button" class="ghostbtn" id="back">กลับไปอ่านเนื้อหา 📖</button>'
+   +'</div>';
+  box.innerHTML=h;
+  document.getElementById('again').addEventListener('click',start);
+  document.getElementById('back').addEventListener('click',function(){show('p-method');});
+}
+
+startScreen();
+})();
+</script>
+</body>
+</html>
